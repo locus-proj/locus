@@ -34,9 +34,9 @@ services:
         generateValue: true
       # URL do frontend na Vercel (link do e-mail de redefinir senha e CORS).
       - key: LOCUS_FRONTEND_URL
-        value: https://locus-web.onrender.com
+        value: https://locus-web-u1fi.onrender.com
       - key: LOCUS_CORS_ORIGINS
-        value: https://locus-web.onrender.com
+        value: https://locus-web-u1fi.onrender.com
       - key: LOCUS_DDL_AUTO
         value: update
       - key: LOCUS_SWAGGER
