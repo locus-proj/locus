@@ -1,4 +1,4 @@
-# Render Blueprint: cria o banco PostgreSQL e a API (Docker) no plano gratuito.
+﻿# Render Blueprint: cria o banco PostgreSQL e a API (Docker) no plano gratuito.
 # Uso: https://dashboard.render.com/blueprint/new  -> escolher este repositório.
 databases:
   - name: locus-db
@@ -34,9 +34,9 @@ services:
         generateValue: true
       # URL do frontend na Vercel (link do e-mail de redefinir senha e CORS).
       - key: LOCUS_FRONTEND_URL
-        value: https://locus-proj.vercel.app
+        value: https://locus-web.onrender.com
       - key: LOCUS_CORS_ORIGINS
-        value: https://locus-proj.vercel.app
+        value: https://locus-web.onrender.com
       - key: LOCUS_DDL_AUTO
         value: update
       - key: LOCUS_SWAGGER
@@ -46,3 +46,21 @@ services:
         sync: false
       - key: LOCUS_ADMIN_SENHA
         sync: false
+
+  # Frontend Angular como site estático. /api/* é repassado à API (sem CORS).
+  - type: web
+    name: locus-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist/locus-web/browser
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://locus-api-ji9h.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
