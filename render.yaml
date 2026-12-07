@@ -1,0 +1,48 @@
+# Render Blueprint: cria o banco PostgreSQL e a API (Docker) no plano gratuito.
+# Uso: https://dashboard.render.com/blueprint/new  -> escolher este repositório.
+databases:
+  - name: locus-db
+    plan: free
+    databaseName: locus
+    user: locus_app
+
+services:
+  - type: web
+    name: locus-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase: { name: locus-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: locus-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: locus-db, property: database }
+      - key: DB_USERNAME
+        fromDatabase: { name: locus-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: locus-db, property: password }
+      # O Spring resolve os ${...} abaixo a partir das variáveis acima.
+      - key: DB_URL
+        value: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+      - key: LOCUS_JWT_SECRET
+        generateValue: true
+      # URL do frontend na Vercel (link do e-mail de redefinir senha e CORS).
+      - key: LOCUS_FRONTEND_URL
+        value: https://locus-proj.vercel.app
+      - key: LOCUS_CORS_ORIGINS
+        value: https://locus-proj.vercel.app
+      - key: LOCUS_DDL_AUTO
+        value: update
+      - key: LOCUS_SWAGGER
+        value: "true"
+      # Conta de administrador criada na primeira subida (preenchida no painel do Render).
+      - key: LOCUS_ADMIN_EMAIL
+        sync: false
+      - key: LOCUS_ADMIN_SENHA
+        sync: false
