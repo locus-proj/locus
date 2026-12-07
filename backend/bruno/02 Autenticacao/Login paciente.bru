@@ -1,0 +1,30 @@
+meta {
+  name: Login paciente
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "paciente@locus.dev",
+    "senha": "Paciente@123"
+  }
+}
+
+script:post-response {
+  bru.setVar("tokenPaciente", res.body.accessToken);
+}
+
+tests {
+  test("Devolve token JWT", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.tipo).to.equal("Bearer");
+    expect(res.body.usuario.perfil).to.equal("USUARIO");
+  });
+}

@@ -1,0 +1,48 @@
+# Perfil de produção. Ativado com SPRING_PROFILES_ACTIVE=prod.
+# Nenhum segredo neste arquivo: tudo vem de variáveis de ambiente (ver deploy/.env.example).
+# Variáveis obrigatórias (sem elas a API não sobe):
+#   DB_URL, DB_USERNAME, DB_PASSWORD, LOCUS_JWT_SECRET, LOCUS_CORS_ORIGINS, LOCUS_FRONTEND_URL
+
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:10}
+  docker:
+    compose:
+      enabled: false
+  jpa:
+    hibernate:
+      # "update" cria/atualiza as tabelas a partir das entidades (decisão do projeto).
+      # Depois da primeira implantação, recomenda-se LOCUS_DDL_AUTO=validate e mudanças revisadas (ver deploy/README-PRODUCAO.md).
+      ddl-auto: ${LOCUS_DDL_AUTO:update}
+  # Servidor de e-mail: SPRING_MAIL_HOST, SPRING_MAIL_PORT, SPRING_MAIL_USERNAME, SPRING_MAIL_PASSWORD
+  mail:
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+server:
+  # A API roda atrás do proxy HTTPS (Caddy): usa o IP real do cliente e o esquema https
+  forward-headers-strategy: native
+
+springdoc:
+  api-docs:
+    enabled: ${LOCUS_SWAGGER:false}
+  swagger-ui:
+    enabled: ${LOCUS_SWAGGER:false}
+
+locus:
+  frontend-url: ${LOCUS_FRONTEND_URL}
+  cors:
+    allowed-origins: ${LOCUS_CORS_ORIGINS}
+  jwt:
+    secret: ${LOCUS_JWT_SECRET}
+  carga-inicial: false
+
+logging:
+  level:
+    root: INFO
+    br.unit.locus: INFO

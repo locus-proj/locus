@@ -1,0 +1,30 @@
+meta {
+  name: Editar perfil
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/usuarios/me
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenPaciente}}
+}
+
+body:json {
+  {
+    "nome": "Barbara Silva",
+    "telefone": "81988887777",
+    "tipoUsuario": "ALUNO"
+  }
+}
+
+tests {
+  test("Perfil atualizado", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.telefone).to.equal("81988887777");
+  });
+}

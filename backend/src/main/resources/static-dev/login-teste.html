@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locus · Teste de login</title>
+<!-- Página SOMENTE de desenvolvimento (perfil dev). Não existe em produção. -->
+<style>
+  :root { --bg:#111312; --card:#1b1d1c; --linha:#2c2f2d; --txt:#e8ece9; --sub:#9aa39d; --verde:#94f06b; --erro:#ff8a7a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 40px auto; padding: 0 16px; }
+  h1 { font-size: 26px; margin: 0 0 4px; } p { color: var(--sub); margin: 0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--linha); border-radius:12px; padding:20px; margin-bottom:16px; }
+  .card h2 { font-size:16px; margin:0 0 12px; }
+  button { font:inherit; border-radius:8px; padding:10px 16px; cursor:pointer; border:1px solid var(--linha); background:#232624; color:var(--txt); }
+  button.primario { background:var(--verde); color:#10220a; border-color:var(--verde); font-weight:600; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .linha { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .estado { font-size:13px; color:var(--sub); }
+  .estado b { color:var(--txt); }
+  pre { background:#0c0d0d; border:1px solid var(--linha); border-radius:8px; padding:12px; overflow:auto; font-size:12.5px; max-height:340px; white-space:pre-wrap; word-break:break-all; }
+  .erro { color:var(--erro); }
+  label { font-size:13px; color:var(--sub); display:flex; gap:6px; align-items:center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Teste de login social</h1>
+  <p>Entra com Google, Microsoft ou conta institucional, envia o ID token para a API e mostra o token do Locus devolvido.</p>
+
+  <div class="card">
+    <h2>Provedores configurados na API</h2>
+    <div id="config" class="estado">Carregando <code>GET /api/v1/auth/provedores</code>...</div>
+  </div>
+
+  <div class="card">
+    <h2>Entrar</h2>
+    <div class="linha">
+      <button id="btnInstitucional" class="primario" disabled>Entrar com conta institucional</button>
+      <button id="btnMicrosoft" disabled>Entrar com Microsoft</button>
+      <div id="btnGoogle"></div>
+    </div>
+    <p style="margin:12px 0 0"><label><input type="checkbox" id="aceite" checked> Aceito os Termos de Uso e a Política de Privacidade</label></p>
+  </div>
+
+  <div class="card">
+    <h2>Resultado</h2>
+    <div class="linha" style="margin-bottom:10px">
+      <button id="btnMe" disabled>Testar GET /auth/me com o token</button>
+      <button id="btnLimpar">Limpar</button>
+    </div>
+    <pre id="saida">Nenhum login ainda.</pre>
+  </div>
+</main>
+
+<script>
+const API = location.origin + "/api/v1";
+const REDIRECT = location.origin + location.pathname;
+const saida = document.getElementById("saida");
+let cfg = null, tokenLocus = null;
+
+const mostrar = (titulo, obj, erro) => {
+  saida.className = erro ? "erro" : "";
+  saida.textContent = titulo + "\n\n" + (typeof obj === "string" ? obj : JSON.stringify(obj, null, 2));
+};
+
+async function enviarParaApi(rota, idToken) {
+  const r = await fetch(API + "/auth/" + rota, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ idToken, aceiteTermos: document.getElementById("aceite").checked })
+  });
+  const corpo = await r.json().catch(() => ({}));
+  if (!r.ok) { mostrar(`POST /auth/${rota} → HTTP ${r.status}`, corpo, true); return; }
+  tokenLocus = corpo.accessToken;
+  document.getElementById("btnMe").disabled = false;
+  mostrar(`POST /auth/${rota} → HTTP ${r.status} (login concluído)`, corpo);
+}
+
+// ---------- Microsoft (Authorization Code + PKCE, igual ao MSAL do Angular) ----------
+const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+async function loginMicrosoft(modo) {
+  const authority = modo === "institucional" ? cfg.institucional.authority : cfg.microsoft.authority;
+  const verificador = b64url(crypto.getRandomValues(new Uint8Array(32)));
+  const desafio = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verificador))));
+  const estado = b64url(crypto.getRandomValues(new Uint8Array(16)));
+  sessionStorage.setItem("locusLogin", JSON.stringify({ verificador, estado, modo, authority }));
+  const p = new URLSearchParams({
+    client_id: cfg.microsoft.clientId, response_type: "code", redirect_uri: REDIRECT, response_mode: "query",
+    scope: "openid profile email", code_challenge: desafio, code_challenge_method: "S256", state: estado,
+    nonce: b64url(crypto.getRandomValues(new Uint8Array(16))), prompt: "select_account"
+  });
+  if (modo === "institucional") p.set("domain_hint", cfg.institucional.dominios[0]);
+  location.href = `${authority}/oauth2/v2.0/authorize?${p}`;
+}
+
+async function concluirRetornoMicrosoft() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has("code") && !q.has("error")) return;
+  history.replaceState(null, "", REDIRECT);
+  const salvo = JSON.parse(sessionStorage.getItem("locusLogin") || "null");
+  sessionStorage.removeItem("locusLogin");
+  if (q.has("error")) { mostrar("A Microsoft recusou o login", q.get("error_description") || q.get("error"), true); return; }
+  if (!salvo || salvo.estado !== q.get("state")) { mostrar("Erro", "Estado inválido. Tente de novo.", true); return; }
+  const r = await fetch(`${salvo.authority}/oauth2/v2.0/token`, {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ client_id: cfg.microsoft.clientId, grant_type: "authorization_code", code: q.get("code"),
+      redirect_uri: REDIRECT, code_verifier: salvo.verificador, scope: "openid profile email" })
+  });
+  const tokens = await r.json();
+  if (!tokens.id_token) { mostrar("A Microsoft não devolveu o ID token", tokens, true); return; }
+  await enviarParaApi(salvo.modo === "institucional" ? "institucional" : "microsoft", tokens.id_token);
+}
+
+// ---------- Google (Google Identity Services) ----------
+function iniciarGoogle() {
+  const s = document.createElement("script");
+  s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+  s.onload = () => {
+    google.accounts.id.initialize({ client_id: cfg.google.clientIds[0], callback: (r) => enviarParaApi("google", r.credential) });
+    google.accounts.id.renderButton(document.getElementById("btnGoogle"), { theme: "outline", size: "large", text: "signin_with" });
+  };
+  document.head.appendChild(s);
+}
+
+// ---------- Inicialização ----------
+(async () => {
+  try {
+    cfg = await (await fetch(API + "/auth/provedores")).json();
+  } catch (e) {
+    document.getElementById("config").innerHTML = '<span class="erro">API não respondeu. Ela está rodando em ' + location.origin + "?</span>";
+    return;
+  }
+  const s = (ok) => ok ? "<b>habilitado</b>" : "desligado (configure as variáveis)";
+  document.getElementById("config").innerHTML =
+    `Institucional (${cfg.institucional.dominios.map(d => "@" + d).join(", ")}, via ${cfg.institucional.provedor}): ${s(cfg.institucional.habilitado)}<br>` +
+    `Microsoft (MICROSOFT_CLIENT_ID): ${s(cfg.microsoft.habilitado)}<br>Google (GOOGLE_CLIENT_IDS): ${s(cfg.google.habilitado)}`;
+  const bi = document.getElementById("btnInstitucional"), bm = document.getElementById("btnMicrosoft");
+  bi.textContent = cfg.institucional.rotulo;
+  bi.disabled = !(cfg.institucional.habilitado && cfg.institucional.provedor === "MICROSOFT");
+  bm.disabled = !cfg.microsoft.habilitado;
+  bi.onclick = () => loginMicrosoft("institucional");
+  bm.onclick = () => loginMicrosoft("microsoft");
+  if (cfg.google.habilitado) iniciarGoogle();
+  await concluirRetornoMicrosoft();
+})();
+
+document.getElementById("btnMe").onclick = async () => {
+  const r = await fetch(API + "/auth/me", { headers: { Authorization: "Bearer " + tokenLocus } });
+  mostrar(`GET /auth/me → HTTP ${r.status}`, await r.json(), !r.ok);
+};
+document.getElementById("btnLimpar").onclick = () => { tokenLocus = null; document.getElementById("btnMe").disabled = true; mostrar("", "Nenhum login ainda."); };
+</script>
+</body>
+</html>

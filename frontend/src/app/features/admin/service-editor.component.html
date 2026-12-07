@@ -1,0 +1,95 @@
+<dialog #dialog aria-labelledby="editor-title">
+  <div class="title-row">
+    <h2 id="editor-title">{{ editingId() === null ? 'Novo serviço' : 'Editar serviço' }}</h2>
+    <button type="button" class="text close" (click)="dialog.close()">Fechar</button>
+  </div>
+  <form
+    novalidate
+    (submit)="save($event)"
+    [attr.aria-describedby]="error() ? 'editor-error' : null"
+  >
+    <div class="fields">
+      <div class="wide">
+        <label for="service-name">Nome do serviço</label
+        ><input
+          id="service-name"
+          [formField]="fields.name"
+          placeholder="Ex.: Avaliação fisioterapêutica"
+          autofocus
+        />
+      </div>
+      <div class="wide">
+        <label for="service-description">Descrição</label
+        ><textarea
+          id="service-description"
+          rows="3"
+          [formField]="fields.description"
+          placeholder="O que é o atendimento e como funciona"
+        ></textarea>
+      </div>
+      <div>
+        <label for="service-category">Categoria</label
+        ><select id="service-category" [formField]="fields.category">
+          @for (category of categories; track category) {
+            <option [value]="category">{{ category }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="service-campus">Campus</label
+        ><select id="service-campus" [formField]="fields.campus">
+          <option value="Farolândia">Farolândia</option>
+        </select>
+      </div>
+      <div>
+        <label for="service-cost">Faixa de custo</label
+        ><select id="service-cost" [formField]="fields.cost">
+          @for (cost of costs; track cost) {
+            <option [value]="cost">{{ cost }}</option>
+          }
+        </select>
+      </div>
+      @if (fields.cost().value() !== 'Gratuito') {
+        <div>
+          <label for="service-price">Valor (R$)</label
+          ><input id="service-price" type="number" step="0.01" [formField]="fields.price" />
+        </div>
+      }
+      <div class="wide">
+        <label for="service-audience">Público atendido</label
+        ><input
+          id="service-audience"
+          [formField]="fields.audience"
+          placeholder="Ex.: Adultos ou idosos"
+        />
+      </div>
+      <div class="wide">
+        <label for="service-clinic">Núcleo / Clínica-escola</label
+        ><select id="service-clinic" [formField]="fields.clinic">
+          @for (clinic of clinics; track clinic) {
+            <option [value]="clinic">{{ clinic }}</option>
+          }
+        </select>
+      </div>
+      @if (error()) {
+        <p class="error wide" id="editor-error" role="alert">{{ error() }}</p>
+      }
+    </div>
+    <div class="actions footer">
+      @if (confirmingRemoval()) {
+        <p class="muted" role="status">Remover este serviço da demonstração?</p>
+        <button type="button" class="text" (click)="confirmingRemoval.set(false)">
+          Manter serviço
+        </button>
+        <app-button variant="danger" (clicked)="remove()">Confirmar remoção</app-button>
+      } @else {
+        @if (editingId() !== null) {
+          <button type="button" class="text danger" (click)="confirmingRemoval.set(true)">
+            Remover do catálogo
+          </button>
+        }
+        <app-button type="submit">Salvar</app-button>
+      }
+    </div>
+  </form>
+</dialog>

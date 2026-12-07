@@ -1,0 +1,31 @@
+meta {
+  name: Filtrar servicos
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/servicos?categoria=PSICOLOGIA&tipoCusto=GRATUITO
+  body: none
+  auth: none
+}
+
+params:query {
+  categoria: PSICOLOGIA
+  tipoCusto: GRATUITO
+}
+
+docs {
+  Filtros combináveis (RF01). Repita o parâmetro para vários valores:
+  `?categoria=PSICOLOGIA&categoria=ODONTOLOGIA&tipoCusto=PRECO_SOCIAL&busca=terapia`
+}
+
+tests {
+  test("Só retorna serviços de psicologia gratuitos", function() {
+    expect(res.status).to.equal(200);
+    res.body.conteudo.forEach(s => {
+      expect(s.categoria).to.equal("PSICOLOGIA");
+      expect(s.tipoCusto).to.equal("GRATUITO");
+    });
+  });
+}

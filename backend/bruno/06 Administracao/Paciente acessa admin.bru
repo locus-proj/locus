@@ -1,0 +1,21 @@
+meta {
+  name: Paciente acessa admin
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/admin/instituicoes
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenPaciente}}
+}
+
+tests {
+  test("403 para quem não é ADMIN", function() {
+    expect(res.status).to.equal(403);
+  });
+}

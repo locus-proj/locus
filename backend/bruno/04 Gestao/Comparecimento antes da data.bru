@@ -1,0 +1,31 @@
+meta {
+  name: Comparecimento antes da data
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/agendamentos/{{idAgendamento}}/comparecimento
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenProfissional}}
+}
+
+body:json {
+  {
+    "compareceu": true
+  }
+}
+
+docs {
+  A consulta é futura, então a API recusa (422). No dia da consulta, o mesmo pedido devolve COMPARECEU.
+}
+
+tests {
+  test("422: só a partir do dia da consulta", function() {
+    expect(res.status).to.equal(422);
+  });
+}

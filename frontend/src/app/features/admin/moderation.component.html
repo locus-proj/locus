@@ -1,0 +1,125 @@
+<h1>Moderação de cadastros</h1>
+<p class="subtitle">
+  Informações enviadas pelos núcleos e clínicas-escola só entram no cadastro público depois de
+  aprovadas.
+</p>
+
+<div #filters class="tabs" role="group" aria-label="Filtrar solicitações por estado">
+  @for (tab of tabs; track tab.status) {
+    <button
+      type="button"
+      [attr.aria-pressed]="selected() === tab.status"
+      (click)="select(tab.status)"
+    >
+      {{ tab.label }}
+    </button>
+  }
+</div>
+
+<p class="feedback" role="status" [hidden]="!feedback()">{{ feedback() }}</p>
+<div class="reviews">
+  @for (item of items(); track item.id) {
+    <article
+      class="panel"
+      [attr.data-status]="item.status"
+      [attr.aria-labelledby]="'review-' + item.id"
+    >
+      <header class="review-header">
+        <div>
+          <div class="meta">
+            <span class="status">{{ labels[item.status] }}</span> <span>{{ item.date }}</span>
+          </div>
+          <h2 [id]="'review-' + item.id">{{ item.title }}</h2>
+          <p class="muted">{{ item.clinic }} · {{ item.kind }}</p>
+        </div>
+        <button
+          type="button"
+          class="disclosure"
+          [class.review-action]="item.status === 'PENDENTE' && expanded() !== item.id"
+          [attr.aria-expanded]="expanded() === item.id"
+          [attr.aria-controls]="'review-details-' + item.id"
+          (click)="toggle(item.id)"
+        >
+          {{
+            expanded() === item.id ? 'Fechar' : item.status === 'PENDENTE' ? 'Revisar' : 'Detalhes'
+          }}
+        </button>
+      </header>
+      <div class="details" [id]="'review-details-' + item.id" [hidden]="expanded() !== item.id">
+        @if (expanded() === item.id) {
+          <table aria-label="Comparação das alterações">
+            <thead>
+              <tr>
+                <th scope="col">Campo</th>
+                <th scope="col">Publicado</th>
+                <th scope="col">Proposto</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (change of item.changes; track change.field) {
+                <tr>
+                  <th scope="row">{{ change.field }}</th>
+                  <td>
+                    <s>{{ change.published }}</s>
+                  </td>
+                  <td class="proposed">{{ change.proposed }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <p class="muted owner">Responsável: {{ item.owner }}</p>
+          @if (item.status === 'PENDENTE') {
+            <label class="note-label" for="review-note">Mensagem para o responsável</label>
+            <textarea
+              id="review-note"
+              #note
+              rows="3"
+              placeholder="Obrigatória para solicitar ajustes ou rejeitar"
+              [value]="message()"
+              (input)="message.set(note.value); error.set(false)"
+              [attr.aria-invalid]="error() ? 'true' : null"
+              [attr.aria-describedby]="error() ? 'review-error' : null"
+            ></textarea>
+            @if (error()) {
+              <p id="review-error" class="error" role="alert">
+                Informe uma mensagem para o responsável.
+              </p>
+            }
+            <div class="actions review-footer">
+              <button type="button" class="text danger" (click)="apply(item.id, 'REJEITADO', note)">
+                Rejeitar
+              </button>
+              <app-button variant="neutral" (clicked)="apply(item.id, 'AJUSTES', note)"
+                >Solicitar ajustes</app-button
+              >
+              <app-button (clicked)="apply(item.id, 'APROVADO')">Aprovar e publicar</app-button>
+            </div>
+          } @else {
+            @if (item.message) {
+              <div class="note">
+                <strong>Observação da demonstração</strong>
+                <p>{{ item.message }}</p>
+              </div>
+            }
+            <div class="actions decision">
+              <p class="muted">
+                {{
+                  item.status === 'APROVADO'
+                    ? 'Publicação simulada.'
+                    : item.status === 'AJUSTES'
+                      ? 'Aguardando reenvio na demonstração.'
+                      : 'Solicitação rejeitada na demonstração.'
+                }}
+              </p>
+              <button type="button" class="text" (click)="apply(item.id, 'PENDENTE')">
+                Desfazer
+              </button>
+            </div>
+          }
+        }
+      </div>
+    </article>
+  } @empty {
+    <p class="panel empty">Nenhuma solicitação neste estado.</p>
+  }
+</div>

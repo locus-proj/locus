@@ -1,0 +1,25 @@
+meta {
+  name: Login com senha errada
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "paciente@locus.dev",
+    "senha": "senha-errada"
+  }
+}
+
+tests {
+  test("401 com mensagem genérica", function() {
+    expect(res.status).to.equal(401);
+    expect(res.body.detail).to.equal("E-mail ou senha incorretos.");
+  });
+}

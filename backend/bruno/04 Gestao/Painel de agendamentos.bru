@@ -1,0 +1,32 @@
+meta {
+  name: Painel de agendamentos
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/agendamentos/painel?de=2020-01-01&ate=2099-12-31&status=PENDENTE
+  body: none
+  auth: bearer
+}
+
+params:query {
+  de: 2020-01-01
+  ate: 2099-12-31
+  status: PENDENTE
+}
+
+auth:bearer {
+  token: {{tokenGestor}}
+}
+
+docs {
+  Sem parâmetros, o painel mostra os agendamentos de HOJE (CDU07).
+}
+
+tests {
+  test("Gestor vê as solicitações pendentes", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.totalElementos).to.be.greaterThan(0);
+  });
+}

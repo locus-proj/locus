@@ -1,0 +1,25 @@
+meta {
+  name: Listar vagas do servico
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/agenda/vagas?idOferta={{idOferta}}
+  body: none
+  auth: bearer
+}
+
+params:query {
+  idOferta: {{idOferta}}
+}
+
+auth:bearer {
+  token: {{tokenGestor}}
+}
+
+tests {
+  test("Lista vagas de todos os status", function() {
+    expect(res.status).to.equal(200);
+  });
+}

@@ -1,0 +1,27 @@
+meta {
+  name: Solicitar mesma vaga
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/agendamentos
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenPaciente}}
+}
+
+body:json {
+  {
+    "idVaga": {{idVaga}}
+  }
+}
+
+tests {
+  test("422: o horário não está mais disponível", function() {
+    expect(res.status).to.equal(422);
+  });
+}

@@ -1,0 +1,17 @@
+meta {
+  name: Sem token
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/agendamentos/meus
+  body: none
+  auth: none
+}
+
+tests {
+  test("401 sem o cabeçalho Authorization", function() {
+    expect(res.status).to.equal(401);
+  });
+}

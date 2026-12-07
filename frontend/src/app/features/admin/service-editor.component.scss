@@ -1,0 +1,56 @@
+@use './admin';
+dialog {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  height: 100%;
+  max-height: none;
+  width: min(450px, 100%);
+  max-width: 100%;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-main-white);
+  padding: 0;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+.title-row,
+.fields,
+.footer {
+  padding: 24px 28px;
+}
+.title-row {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+button.close {
+  color: var(--color-subtitle-grey);
+}
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 14px;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+label {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.footer {
+  border-top: 1px solid var(--color-border-subtle);
+  justify-content: flex-end;
+}
+.footer .danger {
+  margin-inline-end: auto;
+}
+@media (max-width: 400px) {
+  .title-row,
+  .fields,
+  .footer {
+    padding-inline: 16px;
+  }
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Painel de moderacao
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/moderacao?status=PENDENTE
+  body: none
+  auth: bearer
+}
+
+params:query {
+  status: PENDENTE
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+tests {
+  test("Admin vê os pendentes", function() {
+    expect(res.status).to.equal(200);
+  });
+}

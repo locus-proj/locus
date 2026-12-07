@@ -1,0 +1,84 @@
+# Configurações comuns a todos os ambientes.
+# O que é específico de cada ambiente fica em application-<perfil>.yaml.
+
+spring:
+  application:
+    name: locus-api
+
+  profiles:
+    # Perfil padrão: dev. Em produção, definir a variável SPRING_PROFILES_ACTIVE=prod
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  jpa:
+    # Desativado: em API REST, a conexão com o banco não fica aberta até o fim
+    # da resposta HTTP. Todo acesso ao banco acontece dentro dos Services.
+    open-in-view: false
+    hibernate:
+      # O Hibernate cria e atualiza as tabelas a partir das entidades de model/.
+      # O "update" nunca apaga nem renomeia colunas (ver documentação, Seção 7.2).
+      ddl-auto: update
+
+  web:
+    error:
+      include-stacktrace: never
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+  health:
+    # O servidor de e-mail fora do ar não deve marcar a API como DOWN
+    mail:
+      enabled: false
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    # Mantém o token digitado no botão "Authorize" ao recarregar a página
+    persist-authorization: true
+
+# ---------------------------------------------------------------------
+# Configurações próprias do Locus (classe config/LocusProperties)
+# ---------------------------------------------------------------------
+locus:
+  # Endereço do Angular: usado no link de redefinição de senha
+  frontend-url: ${LOCUS_FRONTEND_URL:http://localhost:4200}
+  cors:
+    # Origens que podem chamar a API pelo navegador (separadas por vírgula)
+    allowed-origins: ${LOCUS_CORS_ORIGINS:http://localhost:4200}
+  jwt:
+    # Chave de assinatura do token (mínimo 32 caracteres). Sem valor padrão aqui:
+    # o perfil dev define uma chave de desenvolvimento; em produção é obrigatória a variável.
+    secret: ${LOCUS_JWT_SECRET:}
+    expiracao-minutos: ${LOCUS_JWT_EXPIRACAO_MINUTOS:120}
+  social:
+    # IDs de cliente OAuth gerados no Google Cloud Console (web, Android, iOS), separados por vírgula
+    google-client-ids: ${GOOGLE_CLIENT_IDS:}
+    # ID do aplicativo registrado no Microsoft Entra ID (multilocatário: contas pessoais e institucionais)
+    microsoft-client-id: ${MICROSOFT_CLIENT_ID:}
+  institucional:
+    # A UNIT usa Microsoft 365 para os e-mails @souunit.com.br
+    provedor: ${LOCUS_PROVEDOR_INSTITUCIONAL:MICROSOFT}
+    # dominio:TIPO_USUARIO separados por vírgula (ex.: souunit.com.br:ALUNO,unit.br:FUNCIONARIO)
+    dominios: ${LOCUS_DOMINIOS_INSTITUCIONAIS:souunit.com.br:ALUNO}
+    # Vazio = descoberto automaticamente a partir do domínio
+    microsoft-tenant-id: ${MICROSOFT_TENANT_INSTITUCIONAL:}
+  admin-inicial:
+    email: ${LOCUS_ADMIN_EMAIL:}
+    senha: ${LOCUS_ADMIN_SENHA:}
+    nome: ${LOCUS_ADMIN_NOME:Administrador Locus}
+  limite-tentativas:
+    habilitado: ${LOCUS_LIMITE_TENTATIVAS:true}
+  email:
+    remetente: ${LOCUS_EMAIL_REMETENTE:nao-responda@locus.unit.br}
+  recuperacao-senha:
+    validade-minutos: 30

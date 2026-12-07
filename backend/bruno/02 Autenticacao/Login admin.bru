@@ -1,0 +1,29 @@
+meta {
+  name: Login admin
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "admin@locus.dev",
+    "senha": "Admin@123"
+  }
+}
+
+script:post-response {
+  bru.setVar("tokenAdmin", res.body.accessToken);
+}
+
+tests {
+  test("Perfil ADMIN", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.usuario.perfil).to.equal("ADMIN");
+  });
+}

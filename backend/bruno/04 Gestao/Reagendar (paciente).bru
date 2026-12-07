@@ -1,0 +1,32 @@
+meta {
+  name: Reagendar (paciente)
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/agendamentos/{{idAgendamento}}/reagendar
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenPaciente}}
+}
+
+body:json {
+  {
+    "idNovaVaga": {{idVagaReagendar}}
+  }
+}
+
+script:post-response {
+  bru.setVar("idAgendamento", res.body.id);
+}
+
+tests {
+  test("Novo agendamento PENDENTE na outra vaga", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.status).to.equal("PENDENTE");
+  });
+}

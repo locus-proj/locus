@@ -1,0 +1,92 @@
+<div class="title-row">
+  <h1>Catálogo de serviços</h1>
+  <button class="text" type="button" (click)="editor.open()">Novo serviço</button>
+</div>
+<p class="subtitle">
+  {{ visible() }} de {{ total() }} serviços marcados como visíveis na demonstração.
+</p>
+<div class="filters" role="group" aria-label="Filtros do catálogo">
+  <input
+    type="search"
+    #search
+    aria-label="Buscar serviço"
+    placeholder="Buscar serviço"
+    [value]="term()"
+    (input)="term.set(search.value)"
+  />
+  @for (option of categories; track option) {
+    <button
+      type="button"
+      class="pill"
+      [attr.aria-pressed]="category() === option"
+      (click)="category.set(option)"
+    >
+      {{ option }}
+    </button>
+  }
+</div>
+<p class="feedback" role="status" [hidden]="!feedback()">{{ feedback() }}</p>
+<div
+  class="panel table-scroll"
+  role="region"
+  tabindex="0"
+  aria-label="Tabela do catálogo de serviços"
+>
+  <table aria-label="Catálogo de serviços">
+    <thead>
+      <tr>
+        <th scope="col">Serviço</th>
+        <th scope="col">Categoria</th>
+        <th scope="col">Custo</th>
+        <th scope="col">No site</th>
+        <th scope="col"><span class="visually-hidden">Ações</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of results(); track item.id) {
+        <tr>
+          <th scope="row">
+            <span [class.muted]="!item.visible">{{ item.name }}</span
+            ><small>{{ item.audience }}</small>
+          </th>
+          <td class="muted">{{ item.category }}</td>
+          <td>
+            <span
+              [class.free]="item.cost === 'Gratuito'"
+              [class.social]="item.cost === 'Preço social'"
+              >{{ item.cost }}</span
+            >
+            @if (item.price !== null) {
+              <small>{{ formatPrice(item.price) }}</small>
+            }
+          </td>
+          <td>
+            <button
+              class="switch"
+              type="button"
+              role="switch"
+              [attr.aria-checked]="item.visible"
+              [attr.aria-label]="'Visibilidade de ' + item.name"
+              (click)="toggle(item.id)"
+            ></button>
+          </td>
+          <td>
+            <button
+              class="text"
+              type="button"
+              [attr.aria-label]="'Editar ' + item.name"
+              (click)="editor.open(item)"
+            >
+              Editar
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="empty">Nenhum serviço encontrado.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<app-service-editor #editor (updated)="feedback.set($event)" />

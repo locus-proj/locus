@@ -1,0 +1,29 @@
+meta {
+  name: Criar servico
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/admin/servicos
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenAdmin}}
+}
+
+body:json {
+  {
+    "nome": "Servico Bruno {{$timestamp}}",
+    "categoria": "ODONTOLOGIA",
+    "descricao": "Criado pela coleção de testes"
+  }
+}
+
+tests {
+  test("201 Created", function() {
+    expect(res.status).to.equal(201);
+  });
+}

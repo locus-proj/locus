@@ -1,0 +1,16 @@
+# Proxy HTTPS da Locus API. O Caddy emite e renova o certificado sozinho (Let's Encrypt)
+# para o domínio em LOCUS_DOMINIO, que precisa apontar (DNS) para este servidor.
+# Para testar localmente use LOCUS_DOMINIO=localhost (certificado local do Caddy).
+
+{$LOCUS_DOMINIO} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	reverse_proxy api:8080
+}

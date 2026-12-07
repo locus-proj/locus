@@ -1,0 +1,30 @@
+meta {
+  name: Cadastro invalido
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/auth/cadastro
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "",
+    "email": "nao-e-email",
+    "tipoUsuario": "ALUNO",
+    "senha": "123",
+    "aceiteTermos": false
+  }
+}
+
+tests {
+  test("400 com a lista de campos inválidos", function() {
+    expect(res.status).to.equal(400);
+    expect(res.body.campos).to.have.property("email");
+    expect(res.body.campos).to.have.property("senha");
+    expect(res.body.campos).to.have.property("aceiteTermos");
+  });
+}

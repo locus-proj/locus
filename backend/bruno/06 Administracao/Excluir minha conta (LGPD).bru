@@ -1,0 +1,25 @@
+meta {
+  name: Excluir minha conta (LGPD)
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/usuarios/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenNovoUsuario}}
+}
+
+docs {
+  Usa a conta criada em "02 · Cadastro". Os dados pessoais são anonimizados e consultas futuras canceladas.
+}
+
+tests {
+  test("204 e o token deixa de valer", function() {
+    expect(res.status).to.equal(204);
+  });
+}

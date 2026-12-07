@@ -1,0 +1,16 @@
+# Backend
+backend/target/
+backend/deploy/.env
+*.env
+!.env.example
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# IDE / SO
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

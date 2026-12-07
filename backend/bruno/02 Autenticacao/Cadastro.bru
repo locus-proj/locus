@@ -1,0 +1,38 @@
+meta {
+  name: Cadastro
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/auth/cadastro
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Usuario Bruno {{$timestamp}}",
+    "email": "bruno{{$timestamp}}@teste.dev",
+    "telefone": "81999990000",
+    "tipoUsuario": "COMUNIDADE",
+    "senha": "Senha@123",
+    "aceiteTermos": true
+  }
+}
+
+docs {
+  Usa a variável dinâmica {{$timestamp}} para gerar um e-mail diferente a cada execução.
+}
+
+script:post-response {
+  // Usado no fim da coleção para testar "Excluir minha conta" (LGPD)
+  bru.setVar("tokenNovoUsuario", res.body.accessToken);
+}
+
+tests {
+  test("201 com login automático", function() {
+    expect(res.status).to.equal(201);
+    expect(res.body.accessToken).to.be.a("string");
+  });
+}

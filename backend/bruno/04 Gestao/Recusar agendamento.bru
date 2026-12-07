@@ -1,0 +1,28 @@
+meta {
+  name: Recusar agendamento
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/agendamentos/{{idAgendamento}}/recusar
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenGestor}}
+}
+
+body:json {
+  {
+    "motivo": "Triagem do dia lotada. Escolha outro horário."
+  }
+}
+
+tests {
+  test("PENDENTE → RECUSADO e vaga liberada", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.status).to.equal("RECUSADO");
+  });
+}

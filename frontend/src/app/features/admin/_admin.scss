@@ -1,0 +1,124 @@
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font: 700 clamp(1.5rem, 4vw, 2rem)/1.2 var(--font-primary);
+}
+h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.subtitle,
+.muted {
+  color: var(--color-subtitle-grey);
+  font-size: 0.875rem;
+}
+.subtitle {
+  margin: 16px 0 24px;
+}
+.panel {
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 8px;
+}
+.actions,
+.filters,
+.title-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.title-row {
+  justify-content: space-between;
+}
+button.text {
+  min-height: 40px;
+  color: var(--color-main-green);
+  border: 0;
+  padding: 4px 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+button.danger {
+  color: var(--color-status-error-text);
+}
+.pill {
+  min-height: 38px;
+  border: 1px solid #777c78;
+  border-radius: 999px;
+  padding: 5px 14px;
+  background: transparent;
+  color: var(--color-subtitle-grey);
+  cursor: pointer;
+}
+.pill[aria-pressed='true'] {
+  background: var(--color-main-white);
+  color: var(--color-bg-primary);
+}
+:is(button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-main-green);
+  outline-offset: 2px;
+}
+label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-subtitle-grey);
+  font-size: 0.8125rem;
+}
+:is(input, select, textarea) {
+  min-height: 40px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid #515651;
+  border-radius: 6px;
+  color: var(--color-main-white);
+  background: #191b1a;
+  font: inherit;
+  color-scheme: dark;
+}
+textarea {
+  resize: vertical;
+}
+::placeholder {
+  color: var(--color-subtitle-grey);
+  opacity: 1;
+}
+.feedback {
+  margin-block: 10px;
+  color: var(--color-main-green);
+}
+.error {
+  margin-top: 8px;
+  color: var(--color-status-error-text);
+}
+.empty {
+  padding: 24px;
+  color: var(--color-subtitle-grey);
+}
+.table-scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+:is(th, td) {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+thead th {
+  color: var(--color-subtitle-grey);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+tbody tr:last-child > * {
+  border-bottom: 0;
+}

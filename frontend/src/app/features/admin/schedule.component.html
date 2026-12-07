@@ -1,0 +1,79 @@
+<h1>Agenda de profissionais</h1>
+<p class="subtitle">Cadastre horários de atendimento na agenda demonstrativa.</p>
+<div class="filters" role="group" aria-label="Selecionar profissional">
+  @for (professional of professionals; track professional.id) {
+    <button
+      type="button"
+      class="pill"
+      [attr.aria-pressed]="selected().id === professional.id"
+      (click)="select(professional)"
+    >
+      {{ professional.name }} <span class="count">{{ counts().get(professional.id) ?? 0 }}</span>
+    </button>
+  }
+</div>
+<section class="panel schedule" aria-labelledby="professional-title">
+  <header>
+    <h2 id="professional-title">{{ selected().title }} {{ selected().name }}</h2>
+    <p class="muted">{{ selected().clinic }}</p>
+    <ul class="specialties" role="list">
+      @for (specialty of selected().specialties; track specialty) {
+        <li>{{ specialty }}</li>
+      }
+    </ul>
+  </header>
+  <form
+    novalidate
+    (submit)="add($event)"
+    aria-labelledby="new-slot-title"
+    [attr.aria-describedby]="error() ? 'schedule-error' : null"
+  >
+    <h3 id="new-slot-title">Novo horário</h3>
+    <div class="fields">
+      <div>
+        <label for="slot-date">Data</label
+        ><input #date id="slot-date" type="date" [formField]="fields.date" />
+      </div>
+      <div>
+        <label for="slot-start">Início</label
+        ><input id="slot-start" type="time" [formField]="fields.start" />
+      </div>
+      <div>
+        <label for="slot-end">Fim</label
+        ><input id="slot-end" type="time" [formField]="fields.end" />
+      </div>
+      <div class="specialty-field">
+        <label for="slot-specialty">Especialidade</label
+        ><select id="slot-specialty" [formField]="fields.specialty">
+          @for (specialty of selected().specialties; track specialty) {
+            <option [value]="specialty">{{ specialty }}</option>
+          }
+        </select>
+      </div>
+      <app-button type="submit">Adicionar</app-button>
+    </div>
+    @if (error()) {
+      <p class="error" role="alert" id="schedule-error">{{ error() }}</p>
+    }
+    <p class="feedback" role="status" [hidden]="!feedback()">{{ feedback() }}</p>
+  </form>
+  <ul class="availability" role="list" aria-label="Horários cadastrados">
+    @for (slot of appointments(); track slot.id) {
+      <li>
+        <time [dateTime]="slot.date">{{ formatDate(slot.date) }}</time>
+        <span>{{ slot.start }}–{{ slot.end }}</span>
+        <span class="muted">{{ slot.specialty }}</span>
+        <button
+          type="button"
+          class="text danger"
+          [attr.aria-label]="'Remover horário de ' + formatDate(slot.date) + ' às ' + slot.start"
+          (click)="remove(slot.id, date)"
+        >
+          Remover
+        </button>
+      </li>
+    } @empty {
+      <li class="empty">Nenhum horário cadastrado para este profissional.</li>
+    }
+  </ul>
+</section>

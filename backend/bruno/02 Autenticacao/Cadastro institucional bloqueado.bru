@@ -1,0 +1,31 @@
+meta {
+  name: Cadastro institucional bloqueado
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/auth/cadastro
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Tentativa",
+    "email": "alguem@souunit.com.br",
+    "tipoUsuario": "ALUNO",
+    "senha": "Senha@123",
+    "aceiteTermos": true
+  }
+}
+
+docs {
+  E-mails institucionais não podem criar conta com senha: só entram pelo login institucional (Microsoft 365 da UNIT).
+}
+
+tests {
+  test("422: usar o botão de conta institucional", function() {
+    expect(res.status).to.equal(422);
+  });
+}

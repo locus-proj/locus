@@ -1,0 +1,36 @@
+meta {
+  name: Enviar formulario
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/formularios
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenGestor}}
+}
+
+body:json {
+  {
+    "tipoSolicitacao": "ATUALIZACAO_DADOS",
+    "idOferta": {{idOferta}},
+    "publicoAtendido": "Adultos e adolescentes a partir de 14 anos",
+    "justificativa": "Ampliação do atendimento"
+  }
+}
+
+script:post-response {
+  bru.setVar("idFormulario", res.body.id);
+}
+
+tests {
+  test("Formulário PENDENTE com dados atuais para comparação", function() {
+    expect(res.status).to.equal(201);
+    expect(res.body.status).to.equal("PENDENTE");
+    expect(res.body.dadosAtuais).to.be.an("object");
+  });
+}

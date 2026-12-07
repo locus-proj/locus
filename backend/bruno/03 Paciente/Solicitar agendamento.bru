@@ -1,0 +1,33 @@
+meta {
+  name: Solicitar agendamento
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/agendamentos
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenPaciente}}
+}
+
+body:json {
+  {
+    "idVaga": {{idVaga}},
+    "observacoes": "Primeira vez em atendimento psicológico"
+  }
+}
+
+script:post-response {
+  bru.setVar("idAgendamento", res.body.id);
+}
+
+tests {
+  test("Agendamento criado como PENDENTE", function() {
+    expect(res.status).to.equal(201);
+    expect(res.body.status).to.equal("PENDENTE");
+  });
+}

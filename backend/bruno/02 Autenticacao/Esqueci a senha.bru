@@ -1,0 +1,28 @@
+meta {
+  name: Esqueci a senha
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/auth/esqueci-senha
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "paciente@locus.dev"
+  }
+}
+
+docs {
+  O e-mail com o link chega no Mailpit: http://localhost:8025
+  Copie o valor depois de `token=` e use na requisição "Redefinir senha".
+}
+
+tests {
+  test("202 Accepted", function() {
+    expect(res.status).to.equal(202);
+  });
+}

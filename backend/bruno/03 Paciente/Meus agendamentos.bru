@@ -1,0 +1,22 @@
+meta {
+  name: Meus agendamentos
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/agendamentos/meus
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenPaciente}}
+}
+
+tests {
+  test("Lista o histórico do paciente", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.totalElementos).to.be.greaterThan(0);
+  });
+}

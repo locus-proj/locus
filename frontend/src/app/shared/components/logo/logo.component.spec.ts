@@ -1,0 +1,26 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LogoComponent } from './logo.component';
+
+describe('LogoComponent', () => {
+  let component: LogoComponent;
+  let fixture: ComponentFixture<LogoComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [LogoComponent],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(LogoComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create the logo component', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should display brand text Locus', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.logo__text')?.textContent).toBe('Locus');
+  });
+});

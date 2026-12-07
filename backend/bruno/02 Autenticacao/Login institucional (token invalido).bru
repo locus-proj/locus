@@ -1,0 +1,30 @@
+meta {
+  name: Login institucional (token invalido)
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/auth/institucional
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "idToken": "token-de-exemplo",
+    "aceiteTermos": true
+  }
+}
+
+docs {
+  O login institucional de verdade é feito pela página http://localhost:8080/login-teste.html (perfil dev)
+  ou pelo Angular/Flutter, que obtêm o ID token da Microsoft. Aqui só conferimos a rota:
+  422 = MICROSOFT_CLIENT_ID não configurado; 401 = configurado, mas o token de exemplo é inválido.
+}
+
+tests {
+  test("Rota responde 401 ou 422", function() {
+    expect([401, 422]).to.include(res.status);
+  });
+}

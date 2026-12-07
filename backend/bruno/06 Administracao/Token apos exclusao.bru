@@ -1,0 +1,21 @@
+meta {
+  name: Token apos exclusao
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenNovoUsuario}}
+}
+
+tests {
+  test("401: conta removida perde o acesso imediatamente", function() {
+    expect(res.status).to.equal(401);
+  });
+}

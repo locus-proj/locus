@@ -1,0 +1,17 @@
+meta {
+  name: Profissionais do servico
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/servicos/{{idOferta}}/profissionais
+  body: none
+  auth: none
+}
+
+tests {
+  test("Lista profissionais", function() {
+    expect(res.status).to.equal(200);
+  });
+}

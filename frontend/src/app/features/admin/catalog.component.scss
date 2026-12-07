@@ -1,0 +1,72 @@
+@use './admin';
+.filters {
+  margin-bottom: 24px;
+  gap: 10px;
+}
+.filters input {
+  width: min(220px, 100%);
+  border-radius: 999px;
+  padding-inline: 16px;
+}
+table {
+  min-width: 550px;
+}
+.table-scroll {
+  position: relative;
+}
+th[scope='row'] {
+  font-weight: 500;
+}
+td small,
+th small {
+  display: block;
+  color: var(--color-subtitle-grey);
+  margin-top: 4px;
+}
+.free {
+  color: var(--color-main-green);
+}
+.social {
+  color: #82effa;
+}
+.switch {
+  display: inline-grid;
+  align-items: center;
+  position: relative;
+  width: 44px;
+  min-height: 36px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  vertical-align: middle;
+  padding: 0;
+}
+.switch::before {
+  content: '';
+  height: 22px;
+  border-radius: 99px;
+  background: #515451;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #babeba;
+}
+.switch[aria-checked='true']::before {
+  background: var(--color-main-green);
+}
+.switch[aria-checked='true']::after {
+  inset-inline-start: 25px;
+  background: var(--color-bg-primary);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}

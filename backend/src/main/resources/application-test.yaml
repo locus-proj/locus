@@ -1,0 +1,15 @@
+# Perfil de testes automatizados.
+# O banco é criado pelo Testcontainers (TestcontainersConfiguration).
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+locus:
+  jwt:
+    secret: teste-locus-chave-usada-apenas-nos-testes-automatizados
+
+logging:
+  level:
+    br.unit.locus: INFO

@@ -1,0 +1,51 @@
+# Perfil de desenvolvimento local.
+# O banco (PostgreSQL) e o servidor de e-mail de teste (Mailpit) sobem
+# automaticamente pelo Docker Compose (compose.yaml).
+
+spring:
+  docker:
+    compose:
+      enabled: true
+      # Mantém os containers rodando quando a aplicação para:
+      # o próximo start é mais rápido e os dados de teste não se perdem.
+      lifecycle-management: start-only
+
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Serve também a página de teste de login social (static-dev/login-teste.html), só em dev
+  web:
+    resources:
+      static-locations: classpath:/static/,classpath:/static-dev/
+
+  # Mailpit: captura todos os e-mails enviados. Caixa de entrada em http://localhost:8025
+  mail:
+    host: localhost
+    port: 1025
+
+locus:
+  jwt:
+    # Chave SOMENTE para desenvolvimento. Nunca usar em produção.
+    secret: ${LOCUS_JWT_SECRET:dev-locus-chave-local-de-desenvolvimento-com-mais-de-32-caracteres}
+  # Cria instituição, serviços, usuários de teste e vagas na primeira execução
+  carga-inicial: true
+  # Desligado em dev para não atrapalhar testes repetidos (ligado em produção)
+  limite-tentativas:
+    habilitado: ${LOCUS_LIMITE_TENTATIVAS:false}
+
+logging:
+  level:
+    br.unit.locus: DEBUG
+    # Mostra no log o SQL executado pelo Hibernate
+    org.hibernate.SQL: DEBUG
+
+# --- Usar o PostgreSQL instalado na máquina em vez do Docker (opcional) ---
+# 1. Mudar spring.docker.compose.enabled para false
+# 2. Descomentar e ajustar:
+# spring:
+#   datasource:
+#     url: jdbc:postgresql://localhost:5432/locus
+#     username: postgres
+#     password: sua_senha

@@ -1,0 +1,26 @@
+meta {
+  name: Vagas disponiveis
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/servicos/{{idOferta}}/vagas
+  body: none
+  auth: none
+}
+
+script:post-response {
+  // Guarda duas vagas livres: uma para agendar e outra para reagendar
+  if (res.body.length > 1) {
+    bru.setVar("idVaga", res.body[0].id);
+    bru.setVar("idVagaReagendar", res.body[1].id);
+  }
+}
+
+tests {
+  test("Há vagas livres nos próximos 30 dias", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.length).to.be.greaterThan(0);
+  });
+}

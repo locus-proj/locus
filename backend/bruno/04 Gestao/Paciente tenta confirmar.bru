@@ -1,0 +1,21 @@
+meta {
+  name: Paciente tenta confirmar
+  type: http
+  seq: 2
+}
+
+patch {
+  url: {{baseUrl}}/agendamentos/{{idAgendamento}}/confirmar
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenPaciente}}
+}
+
+tests {
+  test("403: paciente não aprova agendamentos", function() {
+    expect(res.status).to.equal(403);
+  });
+}

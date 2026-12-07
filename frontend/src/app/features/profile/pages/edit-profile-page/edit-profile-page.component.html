@@ -1,0 +1,167 @@
+<div class="edit-profile">
+  <header class="page-heading">
+    <div class="page-heading__title">
+      <a routerLink="/perfil" class="back-link" aria-label="Voltar ao perfil">
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+      </a>
+      <h1 #heading tabindex="-1">Editar Perfil</h1>
+    </div>
+    <p>Atualize suas informações pessoais e credenciais de acesso.</p>
+  </header>
+
+  <form class="profile-form" novalidate (submit)="save($event)">
+    <div class="profile-form__fields">
+      <section class="photo" aria-labelledby="photo-title">
+        <div class="photo__avatar">
+          <app-avatar [src]="photo()" [name]="draft().name" />
+          <button
+            type="button"
+            class="photo__edit"
+            aria-label="Alterar foto de perfil"
+            aria-describedby="photo-help"
+            (click)="fileInput.click()"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4" />
+            </svg>
+          </button>
+        </div>
+        <div>
+          <h2 id="photo-title">Foto de Perfil</h2>
+          <p id="photo-help">Formatos suportados: JPG, PNG ou SVG. Tamanho máximo 5 MB.</p>
+          <input
+            #fileInput
+            type="file"
+            accept="image/jpeg,image/png,image/svg+xml"
+            hidden
+            (change)="choosePhoto(fileInput)"
+          />
+          <app-button variant="ghost" (clicked)="fileInput.click()">Alterar Foto</app-button>
+          @if (photoError(); as error) {
+            <p class="photo-error" role="alert">{{ error }}</p>
+          }
+        </div>
+      </section>
+
+      <section aria-labelledby="personal-title">
+        <h2 id="personal-title">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+            <circle cx="12" cy="7" r="4" />
+            <path d="M3 21v-3c0-3 4-5 9-5s9 2 9 5v3z" />
+          </svg>
+          Informações Pessoais
+        </h2>
+        <div class="fields">
+          <app-input
+            id="profile-name"
+            label="Nome Completo"
+            autocomplete="name"
+            [formField]="profileForm.name"
+            [errorMessage]="
+              attempted() || profileForm.name().touched()
+                ? profileForm.name().errors()[0]?.message
+                : undefined
+            "
+          />
+          <app-input id="profile-cpf" label="CPF" [value]="user.cpf ?? ''" [readOnly]="true" />
+          <app-input
+            id="profile-email"
+            label="E-mail"
+            type="email"
+            autocomplete="email"
+            [formField]="profileForm.email"
+            [errorMessage]="
+              attempted() || profileForm.email().touched()
+                ? profileForm.email().errors()[0]?.message
+                : undefined
+            "
+          />
+          <app-input
+            id="profile-phone"
+            label="Telefone"
+            type="tel"
+            autocomplete="tel"
+            [formField]="profileForm.phone"
+            [errorMessage]="
+              attempted() || profileForm.phone().touched()
+                ? profileForm.phone().errors()[0]?.message
+                : undefined
+            "
+          />
+        </div>
+      </section>
+
+      <section aria-labelledby="institution-title">
+        <h2 id="institution-title">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+            <path d="m12 2 12 6-12 6L0 8zm-7 10 7 4 7-4v5l-7 4-7-4zm17-1 2-1v8h-2z" />
+          </svg>
+          Vínculo Institucional
+        </h2>
+        <div class="fields">
+          <app-input
+            id="profile-university"
+            label="Universidade (IES)"
+            [value]="user.institution?.university ?? ''"
+            [readOnly]="true"
+          />
+          <app-input
+            id="profile-course"
+            label="Curso / Departamento"
+            [value]="user.institution?.course ?? ''"
+            [readOnly]="true"
+          />
+        </div>
+      </section>
+
+      <section aria-labelledby="security-title">
+        <h2 id="security-title">
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <rect x="5" y="10" width="14" height="12" rx="2" />
+            <path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v3" />
+          </svg>
+          Segurança
+        </h2>
+        <div class="security">
+          <div>
+            <h3>Senha de Acesso</h3>
+            <p>Última alteração há 3 meses.</p>
+          </div>
+          <a routerLink="/auth/alterar-senha">Alterar Senha <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+    </div>
+    <div class="form-actions">
+      <a routerLink="/perfil" class="cancel-link">Cancelar</a>
+      <app-button type="submit" size="lg" [fullWidth]="true" [disabled]="readingPhoto()"
+        >Salvar Alterações</app-button
+      >
+    </div>
+  </form>
+</div>
