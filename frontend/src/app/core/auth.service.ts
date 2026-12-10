@@ -21,7 +21,10 @@ export class AuthService {
 
   constructor() {
     if (this.tokenSignal()) {
-      this.refreshMe().catch(() => this.logout(false));
+      // Adiado: chamar a API dentro do construtor faz o interceptor injetar este serviço
+      // enquanto ele ainda está sendo criado (dependência circular), e a sessão era apagada.
+      // Token inválido (401) já encerra a sessão pelo interceptor.
+      queueMicrotask(() => void this.refreshMe().catch(() => undefined));
     }
   }
 
