@@ -4,6 +4,7 @@ import { AvatarComponent } from '../../shared/components/avatar/avatar.component
 import { BadgeComponent } from '../../shared/components/badge/badge.component';
 import { FooterComponent } from '../../shared/components/footer/footer.component';
 import { HeaderComponent } from '../../shared/components/header/header.component';
+import { AuthService } from '../../core/auth.service';
 
 @Component({
   selector: 'app-admin-layout',
@@ -24,7 +25,7 @@ import { HeaderComponent } from '../../shared/components/header/header.component
           <app-avatar [name]="identity.name" />
           <p class="name">{{ identity.name }}</p>
           <p>Coordenação de Clínicas</p>
-          <app-badge variant="success" size="sm">Administrador</app-badge>
+          <app-badge variant="success" size="sm">{{ roleLabel }}</app-badge>
         </div>
         <nav aria-labelledby="admin-nav-title">
           <h2 id="admin-nav-title">
@@ -180,12 +181,21 @@ import { HeaderComponent } from '../../shared/components/header/header.component
 })
 export class AdminLayoutComponent {
   private readonly router = inject(Router);
-  protected readonly identity = {
-    name: 'Marina Costa',
+  private readonly auth = inject(AuthService);
+  protected get roleLabel(): string {
+    const p = this.auth.currentUser()?.perfil;
+    return p === "GESTOR" ? "Gestor" : p === "PROFISSIONAL" ? "Profissional" : "Administrador";
+  }
+  protected get identity() {
+    return { ...this.baseIdentity, name: this.auth.currentUser()?.nome ?? "Marina Costa" };
+  }
+  private readonly baseIdentity = {
+    name: "Marina Costa",
     link: '/admin',
     linkLabel: 'Abrir administração demonstrativa',
   };
   protected readonly links = [
+    { path: 'painel', label: 'Painel de agendamentos' },
     { path: 'moderacao', label: 'Moderação de cadastros' },
     { path: 'catalogo', label: 'Catálogo de serviços' },
     { path: 'agenda', label: 'Agenda de profissionais' },

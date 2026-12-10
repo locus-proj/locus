@@ -102,6 +102,11 @@ export interface AgendamentoResponse {
   categoria: CategoriaServico;
   instituicao: string;
   profissional?: string | null;
+  idPaciente?: number | null;
+  paciente?: string | null;
+  emailPaciente?: string | null;
+  telefonePaciente?: string | null;
+  tipoPaciente?: TipoUsuario | null;
 }
 
 /** Extrai a mensagem amigável de um erro da API (ProblemDetail). */
